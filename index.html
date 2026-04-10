@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dream Home 🏡</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg:#faf7f4; --white:#fff; --gold:#c9a96e; --gold-dark:#9a7540;
+      --text:#2a2522; --muted:#9a9090; --cream:#f5ede0; --border:#ede4d8;
+      --shadow:0 4px 24px rgba(80,50,20,.08); --shadow-lg:0 12px 48px rgba(80,50,20,.16);
+      --r:22px; --rs:14px;
+    }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); overflow:hidden; height:100dvh; }
+
+    /* ══ SPLASH ══ */
+    .splash {
+      position:fixed; inset:0; z-index:1000;
+      background:linear-gradient(135deg,#3d2b1f,#7a5c3a 60%,#c9a96e);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      cursor:pointer; transition:opacity .55s ease;
+    }
+    .splash.fade-out { opacity:0; pointer-events:none; }
+    .splash.gone { display:none; }
+    .splash-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
+    .splash-ov  { position:absolute; inset:0; background:linear-gradient(to bottom,rgba(15,7,3,.25),rgba(15,7,3,.68)); }
+    .splash-content { position:relative; z-index:2; text-align:center; padding:2rem 1.5rem; pointer-events:none; }
+    .splash-eye { font-size:.72rem; letter-spacing:.38em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:.8rem; }
+    .splash-title { font-family:'Playfair Display',serif; font-size:clamp(3.2rem,12vw,6rem); color:#fff; font-weight:700; line-height:1.05; margin-bottom:.8rem; text-shadow:0 3px 28px rgba(0,0,0,.45); }
+    .splash-sub { font-size:1rem; color:rgba(255,255,255,.8); font-weight:300; max-width:360px; line-height:1.65; margin:0 auto 2.2rem; }
+    .splash-enter { pointer-events:all; background:rgba(255,255,255,.18); backdrop-filter:blur(12px); border:1.5px solid rgba(255,255,255,.4); color:#fff; padding:.9rem 2.6rem; border-radius:50px; font-size:1.05rem; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; transition:background .2s,transform .2s; letter-spacing:.04em; }
+    .splash-enter:hover { background:rgba(255,255,255,.3); transform:scale(1.04); }
+    .splash-photo-btn { position:absolute; bottom:.9rem; right:.9rem; z-index:3; background:rgba(0,0,0,.22); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.14); color:rgba(255,255,255,.42); padding:.26rem .52rem; border-radius:50px; font-size:.62rem; font-weight:400; cursor:pointer; font-family:'Inter',sans-serif; transition:all .22s; }
+    .splash-photo-btn:hover { background:rgba(255,255,255,.18); color:rgba(255,255,255,.88); border-color:rgba(255,255,255,.32); }
+
+    /* ══ PERSON SPLASH (brief transition) ══ */
+    .psplash { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .22s; }
+    .psplash.show { opacity:1; }
+    .psplash-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
+    .psplash-ov { position:absolute; inset:0; background:rgba(0,0,0,.38); }
+    .psplash-content { position:relative; z-index:2; text-align:center; }
+    .psplash-name { font-family:'Playfair Display',serif; font-size:2.2rem; color:#fff; font-weight:700; margin-top:.75rem; text-shadow:0 2px 14px rgba(0,0,0,.55); }
+
+    /* ══ APP SHELL ══ */
+    .app { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+    .app.hidden { display:none; }
+
+    /* ══ HEADER ══ */
+    .app-hdr { background:linear-gradient(135deg,#3d2b1f,#6b4e2e); padding:.6rem 1.1rem; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; gap:.75rem; }
+    .app-logo { font-family:'Playfair Display',serif; font-size:1.15rem; color:#fff; font-weight:700; white-space:nowrap; }
+    .app-logo small { font-size:.62rem; color:rgba(255,255,255,.55); font-family:'Inter',sans-serif; font-weight:400; display:block; line-height:1.2; }
+    .hdr-btns { display:flex; gap:.35rem; flex-wrap:nowrap; }
+    .sum-btn { background:rgba(255,255,255,.11); border:1px solid rgba(255,255,255,.2); color:rgba(255,255,255,.88); padding:.28rem .58rem; border-radius:50px; font-size:.66rem; font-weight:500; cursor:pointer; font-family:'Inter',sans-serif; transition:background .2s; white-space:nowrap; }
+    .sum-btn:hover { background:rgba(255,255,255,.24); }
+    .sum-btn.active { background:var(--gold); border-color:var(--gold); }
+
+    /* ══ PROGRESS STRIP ══ */
+    .strip-wrap { background:var(--white); padding:.65rem 1.1rem .7rem; flex-shrink:0; border-bottom:1px solid var(--border); box-shadow:0 2px 10px rgba(80,50,20,.05); }
+    .strip-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:.42rem; }
+    .strip-lbl { font-family:'Playfair Display',serif; font-size:.88rem; font-weight:600; }
+    .date-pill { background:linear-gradient(90deg,var(--gold),var(--gold-dark)); color:#fff; padding:.2rem .65rem; border-radius:50px; font-size:.62rem; font-weight:600; white-space:nowrap; }
+    .strip-rows { display:flex; flex-direction:column; gap:.32rem; }
+    .bar-row { display:flex; align-items:center; gap:.55rem; }
+    .bar-name { font-size:.8rem; font-weight:500; width:52px; flex-shrink:0; cursor:pointer; transition:opacity .15s; }
+    .bar-name:hover { opacity:.7; text-decoration:underline; }
+    .bar-track { flex:1; height:6px; background:#f0e8dc; border-radius:50px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:50px; transition:width .7s cubic-bezier(.4,0,.2,1); }
+    .bar-pct { font-size:.75rem; font-weight:600; width:28px; text-align:right; flex-shrink:0; }
+
+    /* ══ TEAM SECTION ══ */
+    .team-wrap { flex:1; overflow-y:auto; padding:.6rem .85rem .85rem; }
+    .team-wrap::-webkit-scrollbar { width:3px; }
+    .team-wrap::-webkit-scrollbar-thumb { background:#e0d0bc; border-radius:2px; }
+    .team-eye { font-size:.62rem; letter-spacing:.28em; text-transform:uppercase; color:var(--gold); font-weight:600; text-align:center; margin-bottom:.5rem; }
+
+    /* ══ GRID ══ */
+    .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:.75rem; }
+    @media(max-width:960px) { .grid { grid-template-columns:repeat(3,1fr); } }
+    @media(max-width:600px) {
+      .grid { display:flex; flex-wrap:wrap; justify-content:center; gap:.45rem; }
+      .card { width:calc(33.33% - .45rem); min-width:86px; max-width:118px; }
+    }
+
+    /* ══ CARD ══ */
+    .card { background:var(--white); border-radius:var(--r); padding:1.1rem .75rem .9rem; box-shadow:var(--shadow); cursor:pointer; text-align:center; position:relative; overflow:hidden; border:2px solid transparent; transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s,border-color .3s; background-size:cover; background-position:center; flex-shrink:0; }
+    .card::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--pc,var(--gold)); border-radius:var(--r) var(--r) 0 0; }
+    .card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:var(--pc,var(--gold)); }
+    .card-ov { position:absolute; inset:0; background:rgba(255,255,255,.87); border-radius:calc(var(--r) - 2px); }
+    .card-inner { position:relative; z-index:1; }
+    .card-bg-btn { position:absolute; top:.38rem; right:.38rem; z-index:3; background:rgba(255,255,255,.75); backdrop-filter:blur(4px); border:none; border-radius:50%; width:20px; height:20px; font-size:.55rem; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .2s; }
+    .card:hover .card-bg-btn { opacity:1; }
+    .ring-wrap { position:relative; width:74px; height:74px; margin:0 auto .6rem; }
+    .ring-svg { transform:rotate(-90deg); }
+    .ring-bg { fill:none; stroke:#f0e8dc; stroke-width:5; }
+    .ring-fill { fill:none; stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1); }
+    .ring-photo { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:52px; height:52px; cursor:pointer; }
+    .ring-photo:hover .up-ov { opacity:1; }
+    .r-img { width:52px; height:52px; border-radius:50%; object-fit:cover; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+    .r-ph { width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#f5ede0,#e8d5b5); display:flex; align-items:center; justify-content:center; font-size:1.4rem; border:2px solid #fff; }
+    .up-ov { position:absolute; inset:0; border-radius:50%; background:rgba(0,0,0,.42); display:flex; align-items:center; justify-content:center; font-size:.85rem; color:#fff; opacity:0; transition:opacity .2s; pointer-events:none; }
+    .cam-dot { position:absolute; bottom:0; right:0; width:17px; height:17px; border-radius:50%; background:var(--gold); border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-size:.48rem; color:#fff; }
+    .p-name { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:600; margin-bottom:.12rem; }
+    .p-role { font-size:.6rem; color:var(--muted); line-height:1.38; margin-bottom:.52rem; min-height:1.7em; }
+    .p-pct { font-size:1.3rem; font-weight:700; line-height:1; margin-bottom:.1rem; }
+    .p-rem { font-size:.6rem; color:var(--muted); margin-bottom:.42rem; }
+    .p-badge { display:inline-block; padding:.2rem .55rem; border-radius:50px; font-size:.58rem; font-weight:600; }
+
+    /* ══ PERSON MODAL ══ */
+    .overlay { position:fixed; inset:0; background:rgba(20,10,5,.5); backdrop-filter:blur(5px); z-index:200; display:flex; align-items:flex-end; justify-content:center; padding:.75rem; opacity:0; pointer-events:none; transition:opacity .3s; }
+    .overlay.open { opacity:1; pointer-events:all; }
+    .modal { background:var(--white); border-radius:var(--r) var(--r) var(--rs) var(--rs); width:100%; max-width:700px; max-height:92vh; overflow-y:auto; transform:translateY(50px); transition:transform .35s cubic-bezier(.4,0,.2,1); }
+    .overlay.open .modal { transform:translateY(0); }
+    .modal::-webkit-scrollbar{width:5px;}.modal::-webkit-scrollbar-track{background:#faf7f4;}.modal::-webkit-scrollbar-thumb{background:#e0d0bc;border-radius:3px;}
+    .m-head { position:sticky; top:0; z-index:2; background:var(--white); padding:1.15rem 1.4rem .85rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.9rem; }
+    .m-photo { width:44px; height:44px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+    .m-ph { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#f5ede0,#e8d5b5); display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0; }
+    .m-info { flex:1; }
+    .m-name { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:600; }
+    .m-role { font-size:.74rem; color:var(--muted); margin-top:.08rem; }
+    .m-close { width:30px; height:30px; border-radius:50%; background:#f5f0ea; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.88rem; transition:background .2s; flex-shrink:0; }
+    .m-close:hover { background:#ede5d8; }
+    .m-prog { padding:.85rem 1.4rem; background:linear-gradient(135deg,#fdf8f1,#faf0e0); border-bottom:1px solid var(--border); }
+    .mp-top { display:flex; justify-content:space-between; margin-bottom:.42rem; font-size:.76rem; font-weight:500; }
+    .mp-track { height:8px; background:rgba(0,0,0,.07); border-radius:50px; overflow:hidden; }
+    .mp-fill { height:100%; border-radius:50px; transition:width .6s cubic-bezier(.4,0,.2,1); }
+    .m-body { padding:1.1rem 1.4rem 2.5rem; }
+
+    /* ══ TASKS ══ */
+    .t-cat { margin-bottom:1.55rem; }
+    .t-cat-head { font-size:.65rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-dark); font-weight:700; padding-bottom:.42rem; border-bottom:1px solid var(--border); margin-bottom:.55rem; }
+    .t-item { border-radius:var(--rs); overflow:hidden; margin-bottom:.38rem; border:1px solid var(--border); transition:border-color .2s,box-shadow .2s; }
+    .t-item:hover { border-color:#d8c8b0; box-shadow:0 2px 8px rgba(0,0,0,.05); }
+    .t-item.t-done { opacity:.55; }
+    .t-main { display:flex; align-items:center; gap:.62rem; padding:.68rem .82rem; }
+    .t-cb { width:18px; height:18px; border-radius:5px; border:2px solid #d8c8b0; display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer; transition:all .2s; background:#fff; font-size:.62rem; color:#fff; }
+    .t-cb.on { background:var(--pc,var(--gold)); border-color:var(--pc,var(--gold)); }
+    .t-info { flex:1; }
+    .t-title { font-size:.84rem; font-weight:500; line-height:1.3; }
+    .t-done .t-title { text-decoration:line-through; color:var(--muted); }
+    .t-meta { display:flex; align-items:center; gap:.38rem; margin-top:.16rem; flex-wrap:wrap; }
+    .t-due { font-size:.64rem; color:var(--muted); }
+    .t-due.overdue { color:#c45; }
+    .t-due.soon { color:#b86a30; }
+    .t-subcnt { font-size:.62rem; background:#f5f0ea; padding:.1rem .4rem; border-radius:50px; color:var(--muted); }
+    .t-exp { width:20px; height:20px; border-radius:50%; background:#f5f0ea; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.58rem; color:var(--muted); flex-shrink:0; transition:transform .2s,background .2s; }
+    .t-exp:hover { background:#ede5d8; }
+    .t-exp.open { transform:rotate(180deg); }
+    .sub-list { padding:0 .82rem .68rem 2.8rem; display:none; }
+    .sub-list.open { display:block; }
+    .s-item { display:flex; align-items:center; gap:.48rem; padding:.36rem 0; border-bottom:1px dashed var(--border); }
+    .s-item:last-child { border-bottom:none; }
+    .s-cb { width:14px; height:14px; border-radius:3px; border:1.5px solid #d0c0a8; display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer; transition:all .2s; background:#fff; font-size:.52rem; color:#fff; }
+    .s-cb.on { background:var(--pc,var(--gold)); border-color:var(--pc,var(--gold)); }
+    .s-title { font-size:.79rem; }
+    .s-item.s-done .s-title { text-decoration:line-through; color:var(--muted); }
+
+    /* ══ TASK / SUBTASK ACTION BUTTONS ══ */
+    .t-actions { display:flex; gap:.22rem; opacity:0; transition:opacity .16s; flex-shrink:0; }
+    .t-item:hover .t-actions { opacity:1; }
+    .t-act-btn { width:24px; height:24px; border-radius:6px; background:transparent; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:.65rem; color:var(--muted); transition:background .14s,color .14s; padding:0; flex-shrink:0; }
+    .t-act-btn:hover { background:#f0e8dc; color:var(--text); }
+    .t-act-btn.del:hover { background:#fde8e8; color:#c45; }
+    .s-actions { display:flex; opacity:0; transition:opacity .15s; margin-left:auto; flex-shrink:0; }
+    .s-item:hover .s-actions { opacity:1; }
+    .sub-add-form { margin:.28rem 0 .2rem 2.5rem !important; }
+
+    /* ══ ADD FORMS ══ */
+    .add-btn { width:100%; padding:.58rem; border:1.5px dashed #d8c4a0; border-radius:var(--rs); background:transparent; color:var(--gold-dark); font-size:.78rem; font-weight:500; cursor:pointer; transition:all .2s; font-family:'Inter',sans-serif; margin-top:.32rem; }
+    .add-btn:hover { background:#fdf5e8; border-color:var(--gold); }
+    .add-btn.cat { border-style:solid; border-color:var(--gold); margin-top:.42rem; font-size:.76rem; }
+    .add-form { background:#fdf9f3; border:1px solid #e8d5b5; border-radius:var(--rs); padding:.82rem; margin-top:.32rem; display:none; }
+    .add-form.open { display:block; }
+    .add-input { width:100%; padding:.52rem .68rem; border:1px solid #e0cdb0; border-radius:9px; font-size:.82rem; font-family:'Inter',sans-serif; background:#fff; margin-bottom:.38rem; outline:none; color:var(--text); }
+    .add-input:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,169,110,.12); }
+    .add-row { display:flex; gap:.38rem; align-items:center; flex-wrap:wrap; }
+    .add-date { padding:.4rem .58rem; border:1px solid #e0cdb0; border-radius:9px; font-size:.73rem; font-family:'Inter',sans-serif; color:var(--text); background:#fff; }
+    .add-ok { padding:.4rem .85rem; background:var(--gold); color:#fff; border:none; border-radius:9px; font-size:.73rem; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; transition:background .2s; }
+    .add-ok:hover { background:var(--gold-dark); }
+    .add-cancel { padding:.4rem .75rem; background:transparent; color:var(--muted); border:1px solid #ddd; border-radius:9px; font-size:.73rem; cursor:pointer; font-family:'Inter',sans-serif; }
+
+    /* ══ SUMMARY MODAL ══ */
+    .sum-overlay { position:fixed; inset:0; background:rgba(20,10,5,.5); backdrop-filter:blur(5px); z-index:400; display:flex; align-items:flex-end; justify-content:center; padding:.75rem; opacity:0; pointer-events:none; transition:opacity .3s; }
+    .sum-overlay.open { opacity:1; pointer-events:all; }
+    .sum-modal { background:var(--white); border-radius:var(--r) var(--r) var(--rs) var(--rs); width:100%; max-width:700px; max-height:88vh; overflow-y:auto; transform:translateY(50px); transition:transform .35s cubic-bezier(.4,0,.2,1); }
+    .sum-overlay.open .sum-modal { transform:translateY(0); }
+    .sum-modal::-webkit-scrollbar{width:5px;}.sum-modal::-webkit-scrollbar-thumb{background:#e0d0bc;border-radius:3px;}
+    .sum-head { position:sticky; top:0; background:var(--white); padding:1.15rem 1.4rem 0; border-bottom:1px solid var(--border); z-index:2; }
+    .sum-head-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:.85rem; }
+    .sum-title { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:600; }
+    .sum-tabs { display:flex; gap:.35rem; }
+    .sum-tab { padding:.42rem .95rem; border-radius:50px 50px 0 0; font-size:.76rem; font-weight:500; cursor:pointer; border:none; background:#f0e8dc; color:var(--muted); font-family:'Inter',sans-serif; transition:all .2s; }
+    .sum-tab.active { background:var(--gold); color:#fff; }
+    .sum-body { padding:1.15rem 1.4rem 2.5rem; }
+    .sum-dg { margin-bottom:1.4rem; }
+    .sum-dg-head { font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-dark); font-weight:700; padding-bottom:.38rem; border-bottom:1px solid var(--border); margin-bottom:.6rem; }
+    .sum-entry { display:flex; align-items:flex-start; gap:.62rem; padding:.45rem 0; border-bottom:1px solid #f5f0ea; }
+    .sum-entry:last-child { border-bottom:none; }
+    .sum-emo { font-size:.95rem; flex-shrink:0; margin-top:.04rem; }
+    .sum-ec { flex:1; }
+    .sum-et { font-size:.83rem; line-height:1.4; }
+    .sum-time { font-size:.66rem; color:var(--muted); margin-top:.1rem; }
+    .sum-empty { text-align:center; padding:2.5rem 1rem; color:var(--muted); }
+    .sum-empty p { font-size:.9rem; margin-bottom:.5rem; }
+    .sum-empty small { font-size:.78rem; }
+
+    /* ══ LOADING ══ */
+    .loading { position:fixed; inset:0; background:rgba(250,247,244,.94); backdrop-filter:blur(4px); z-index:2000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; }
+    .loading.gone { display:none; }
+    .spinner { width:36px; height:36px; border:3px solid #f0e8dc; border-top-color:var(--gold); border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading-text { font-family:'Playfair Display',serif; color:var(--gold-dark); font-size:.95rem; }
+
+    /* ══ TOAST ══ */
+    .toast { position:fixed; bottom:1.4rem; left:50%; transform:translateX(-50%) translateY(22px); background:#2a2522; color:#fff; padding:.62rem 1.25rem; border-radius:50px; font-size:.82rem; font-weight:500; z-index:9999; opacity:0; transition:all .3s; pointer-events:none; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* ══ CONFETTI ══ */
+    @keyframes fall { 0%{transform:translateY(0) rotate(0) scale(1);opacity:1} 100%{transform:translateY(120px) rotate(540deg) scale(.4);opacity:0} }
+    .conf { position:fixed; width:7px; height:7px; border-radius:2px; pointer-events:none; z-index:9999; animation:fall 1.2s ease-out forwards; }
+
+    /* ══ YOU BADGE (active user card) ══ */
+    .card { outline:none; }
+    .you-badge { position:absolute; top:.42rem; left:.5rem; z-index:4; color:#fff; font-size:.5rem; font-weight:700; padding:.14rem .44rem; border-radius:50px; letter-spacing:.05em; text-transform:uppercase; pointer-events:none; }
+
+    /* ══ PROFILE PICKER ══ */
+    .pp-overlay { position:fixed; inset:0; z-index:1600; background:linear-gradient(135deg,#3d2b1f,#7a5c3a 60%,#c9a96e); display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .pp-overlay.gone { display:none; }
+    .pp-box { background:rgba(255,255,255,.97); border-radius:28px; padding:2.2rem 1.8rem 1.8rem; max-width:640px; width:100%; box-shadow:0 24px 80px rgba(0,0,0,.3); text-align:center; }
+    .pp-eyebrow { font-size:.65rem; letter-spacing:.32em; text-transform:uppercase; color:var(--gold); font-weight:600; margin-bottom:.6rem; }
+    .pp-title { font-family:'Playfair Display',serif; font-size:1.85rem; font-weight:700; color:var(--text); margin-bottom:.38rem; }
+    .pp-sub { font-size:.82rem; color:var(--muted); margin-bottom:1.6rem; line-height:1.55; }
+    .pp-grid { display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+    .pp-card { background:#fff; border:2.5px solid var(--border); border-radius:18px; padding:1.05rem .75rem .9rem; cursor:pointer; flex:1; min-width:88px; max-width:110px; text-align:center; transition:transform .22s cubic-bezier(.4,0,.2,1),border-color .18s,box-shadow .22s; }
+    .pp-card:hover { transform:translateY(-6px); border-color:var(--pc,#c9a96e); box-shadow:0 10px 30px rgba(0,0,0,.12); }
+    .pp-card-av { width:52px; height:52px; border-radius:50%; margin:0 auto .52rem; object-fit:cover; display:block; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+    .pp-card-ph { width:52px; height:52px; border-radius:50%; margin:0 auto .52rem; display:flex; align-items:center; justify-content:center; font-size:1.5rem; border:2px solid rgba(255,255,255,.6); }
+    .pp-card-name { font-family:'Playfair Display',serif; font-size:.9rem; font-weight:600; margin-bottom:.16rem; }
+    .pp-card-role { font-size:.59rem; color:var(--muted); line-height:1.35; }
+    .pp-footer { margin-top:1.05rem; font-size:.72rem; color:var(--muted); }
+    .pp-switch-link { color:var(--gold-dark); cursor:pointer; text-decoration:underline; font-size:.72rem; }
+    .switch-user-btn { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); color:rgba(255,255,255,.65); padding:.26rem .56rem; border-radius:50px; font-size:.62rem; font-weight:400; cursor:pointer; font-family:'Inter',sans-serif; transition:all .2s; }
+    .switch-user-btn:hover { background:rgba(255,255,255,.18); color:rgba(255,255,255,.9); border-color:rgba(255,255,255,.32); }
+
+    .hidden { display:none!important; }
+  </style>
+</head>
+<body>
+
+<!-- PROFILE PICKER -->
+<div class="pp-overlay gone" id="pp-overlay">
+  <div class="pp-box">
+    <div class="pp-eyebrow">🏡 Dream Home</div>
+    <div class="pp-title">Who are you?</div>
+    <div class="pp-sub">Pick your profile to personalize your view.<br>Your choice will be remembered on this device.</div>
+    <div class="pp-grid" id="pp-grid"><!-- filled by JS --></div>
+    <div class="pp-footer" id="pp-footer"></div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading Dream Home…</div>
+</div>
+
+<!-- SPLASH -->
+<div class="splash" id="splash" onclick="enterApp()">
+  <div class="splash-bg" id="splash-bg"></div>
+  <div class="splash-ov"></div>
+  <div class="splash-content">
+    <div class="splash-eye">✨ Our Journey Together</div>
+    <h1 class="splash-title">Dream Home</h1>
+    <p class="splash-sub">One family. One big move. One beautiful new beginning in Baltimore.</p>
+    <button class="splash-enter" onclick="event.stopPropagation();enterApp()">Enter →</button>
+  </div>
+  <button class="splash-photo-btn" onclick="event.stopPropagation();document.getElementById('house-inp').click()">📸 Change Photo</button>
+</div>
+
+<!-- PERSON SPLASH (brief transition) -->
+<div class="psplash" id="psplash">
+  <div class="psplash-bg" id="psplash-bg"></div>
+  <div class="psplash-ov"></div>
+  <div class="psplash-content">
+    <div id="psplash-av"></div>
+    <div class="psplash-name" id="psplash-name"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app hidden" id="app">
+
+  <!-- HEADER -->
+  <header class="app-hdr">
+    <div class="app-logo">
+      🏡 Dream Home
+      <small>Early–Mid June 2026</small>
+    </div>
+    <div class="hdr-btns">
+      <button class="sum-btn" onclick="openSummary('day')">📅 Today</button>
+      <button class="sum-btn" onclick="openSummary('week')">📊 Week</button>
+      <button class="sum-btn" onclick="openSummary('month')">📆 Month</button>
+      <button class="switch-user-btn" id="switch-btn" onclick="switchUser()" title="Switch profile" style="display:none">👤 <span id="switch-label">Switch</span></button>
+    </div>
+  </header>
+
+  <!-- OVERALL PROGRESS -->
+  <div class="strip-wrap">
+    <div class="strip-top">
+      <div class="strip-lbl">Overall Progress</div>
+      <div class="date-pill">🏡 June 2026</div>
+    </div>
+    <div class="strip-rows" id="strip-bars"></div>
+  </div>
+
+  <!-- TEAM GRID -->
+  <div class="team-wrap">
+    <div class="team-eye">The Team</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+</div>
+
+<!-- PERSON MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal" onclick="event.stopPropagation()">
+    <div class="m-head">
+      <div id="m-photo-wrap"></div>
+      <div class="m-info">
+        <div class="m-name" id="m-name">—</div>
+        <div class="m-role" id="m-role">—</div>
+      </div>
+      <button class="m-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="m-prog">
+      <div class="mp-top">
+        <span id="mp-label" style="color:var(--gold)">Progress</span>
+        <span id="mp-pct">0%</span>
+      </div>
+      <div class="mp-track"><div class="mp-fill" id="mp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="m-body" id="m-body"></div>
+  </div>
+</div>
+
+<!-- SUMMARY MODAL -->
+<div class="sum-overlay" id="sum-overlay">
+  <div class="sum-modal" onclick="event.stopPropagation()">
+    <div class="sum-head">
+      <div class="sum-head-row">
+        <div class="sum-title">Activity Summary</div>
+        <button class="m-close" onclick="closeSummary()">✕</button>
+      </div>
+      <div class="sum-tabs">
+        <button class="sum-tab active" id="tab-day"   onclick="switchTab('day')">📅 Today</button>
+        <button class="sum-tab"        id="tab-week"  onclick="switchTab('week')">📊 This Week</button>
+        <button class="sum-tab"        id="tab-month" onclick="switchTab('month')">📆 This Month</button>
+      </div>
+    </div>
+    <div class="sum-body" id="sum-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FILE INPUTS -->
+<input type="file" class="hidden" id="house-inp"     accept="image/*">
+<input type="file" class="hidden" id="person-inp"    accept="image/*">
+<input type="file" class="hidden" id="person-bg-inp" accept="image/*">
+
+<!-- ═══════════════════ SCRIPT ═══════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPA_URL = 'https://tumezcfuuijyvgrhrcft.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1bWV6Y2Z1dWlqeXZncmhyY2Z0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3NjQwNjksImV4cCI6MjA5MTM0MDA2OX0.Py2jJasfgVbiiTxO4clHMCMrko4iV-LHu0s6xqbJSKM';
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+let state = [];
+let activeId = null;
+let photoTarget = null;
+let bgTarget = null;
+let summaryPeriod = 'day';
+let activityLog = [];
+let currentUserId = null;
+
+// ── PROFILE PICKER ──
+function loadSavedUser() {
+  return localStorage.getItem('dreamhome_user') || null;
+}
+function saveUser(id) {
+  localStorage.setItem('dreamhome_user', id);
+  currentUserId = id;
+}
+function clearUser() {
+  localStorage.removeItem('dreamhome_user');
+  currentUserId = null;
+}
+
+function showProfilePicker(allowCancel = false) {
+  const el = document.getElementById('pp-overlay');
+  el.classList.remove('gone');
+  renderProfilePicker(allowCancel);
+}
+function hideProfilePicker() {
+  document.getElementById('pp-overlay').classList.add('gone');
+}
+
+function renderProfilePicker(allowCancel) {
+  document.getElementById('pp-grid').innerHTML = state.map(p => {
+    const av = p.photo
+      ? `<img class="pp-card-av" src="${p.photo}" alt="${p.name}">`
+      : `<div class="pp-card-ph" style="background:${p.color}22">${p.emoji}</div>`;
+    return `
+    <div class="pp-card" style="--pc:${p.color}" onclick="selectProfile('${p.id}')">
+      ${av}
+      <div class="pp-card-name" style="color:${p.color}">${p.name}</div>
+      <div class="pp-card-role">${p.role}</div>
+    </div>`;
+  }).join('');
+  const footer = document.getElementById('pp-footer');
+  footer.innerHTML = allowCancel
+    ? `<span class="pp-switch-link" onclick="hideProfilePicker()">← Stay as ${state.find(x=>x.id===currentUserId)?.name || 'current user'}</span>`
+    : '';
+}
+
+function selectProfile(id) {
+  saveUser(id);
+  hideProfilePicker();
+  // Reveal app for first-time users (safe no-op if already visible)
+  document.getElementById('app').classList.remove('hidden');
+  const p = state.find(x => x.id === id);
+  updateSwitchBtn();
+  render();
+  toast(`Welcome, ${p?.name || 'friend'}! 👋`);
+  logActivity(id, 'profile_selected', `👋 ${p?.name} signed in on this device`);
+}
+
+function switchUser() {
+  showProfilePicker(true);
+}
+
+function updateSwitchBtn() {
+  const btn  = document.getElementById('switch-btn');
+  const lbl  = document.getElementById('switch-label');
+  const me = state.find(x => x.id === currentUserId);
+  if (me) {
+    btn.style.display = '';
+    lbl.textContent = me.name;
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+// Re-order state so current user is in center (index 2 of 5)
+function getOrderedState() {
+  if (!currentUserId) return state;
+  const meIdx = state.findIndex(x => x.id === currentUserId);
+  if (meIdx < 0) return state;
+  const others = state.filter(x => x.id !== currentUserId);
+  // Place me at slot 2 (center): [o0, o1, ME, o2, o3]
+  return [...others.slice(0, 2), state[meIdx], ...others.slice(2)];
+}
+
+// ── SPLASH ──
+function enterApp() {
+  const s = document.getElementById('splash');
+  s.classList.add('fade-out');
+  setTimeout(() => s.classList.add('gone'), 580);
+
+  if (currentUserId) {
+    // Returning user — skip picker, go straight in
+    document.getElementById('app').classList.remove('hidden');
+  } else {
+    // First visit — show profile picker before app
+    showProfilePicker(false);
+  }
+}
+
+// ── LOAD ──
+async function loadData() {
+  const [{ data: people }, { data: tasks }, { data: subs }, { data: settings }, { data: logs }] = await Promise.all([
+    sb.from('people').select('*'),
+    sb.from('tasks').select('*').order('position'),
+    sb.from('subtasks').select('*').order('position'),
+    sb.from('settings').select('*'),
+    sb.from('activity_log').select('*').order('created_at', { ascending: false }).limit(500),
+  ]);
+
+  state = (people || []).map(p => ({
+    ...p,
+    tasks: (tasks || []).filter(t => t.person_id === p.id).map(t => ({
+      ...t,
+      subs: (subs || []).filter(s => s.task_id === t.id)
+    }))
+  }));
+
+  activityLog = logs || [];
+
+  // House splash photo
+  const heroS = (settings || []).find(s => s.key === 'hero_photo');
+  if (heroS) document.getElementById('splash-bg').style.backgroundImage = `url(${heroS.value})`;
+
+  // Per-person background photos
+  (settings || []).forEach(s => {
+    if (s.key.startsWith('person_bg_')) {
+      const pid = s.key.replace('person_bg_', '');
+      const p = state.find(x => x.id === pid);
+      if (p) p.bg_photo = s.value;
+    }
+  });
+
+  document.getElementById('loading').classList.add('gone');
+
+  // Restore saved user from this device
+  const saved = loadSavedUser();
+  if (saved && state.find(x => x.id === saved)) {
+    currentUserId = saved;
+  } else {
+    clearUser();
+  }
+
+  updateSwitchBtn();
+  render();
+  if (activeId) openPerson(activeId);
+}
+
+// ── REALTIME ──
+function setupRealtime() {
+  sb.channel('db-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' },        () => loadData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'subtasks' },     () => loadData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'people' },       () => loadData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_log' }, () => loadData())
+    .subscribe();
+}
+
+// ── COMPUTED ──
+function pct(p) {
+  if (!p.tasks.length) return 0;
+  return Math.round(p.tasks.filter(t => t.done).length / p.tasks.length * 100);
+}
+function subProg(t) {
+  if (!t.subs.length) return null;
+  return { done: t.subs.filter(s => s.done).length, total: t.subs.length };
+}
+function dueStatus(d) {
+  if (!d) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.ceil((new Date(d) - today) / 864e5);
+  if (diff < 0) return { label: '⚠ Overdue', cls: 'overdue' };
+  if (diff === 0) return { label: 'Due today!', cls: 'soon' };
+  if (diff <= 7) return { label: `${diff}d left`, cls: 'soon' };
+  return { label: new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), cls: '' };
+}
+function statusLabel(v) {
+  if (v === 0) return '🌱 Just Getting Started';
+  if (v < 25)  return '🔧 In Progress';
+  if (v < 50)  return '💪 Making Progress';
+  if (v < 75)  return '🔥 Over Halfway!';
+  if (v < 100) return '⭐ Almost There!';
+  return '✅ All Done!';
+}
+
+// ── RENDER ──
+function render() { renderBars(); renderGrid(); }
+
+function renderBars() {
+  document.getElementById('strip-bars').innerHTML = state.map(p => {
+    const v = pct(p);
+    return `<div class="bar-row">
+      <span class="bar-name" onclick="openPersonWithSplash('${p.id}')" style="color:${p.color}">${p.name}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${p.color}"></div></div>
+      <span class="bar-pct" style="color:${p.color}">${v}%</span>
+    </div>`;
+  }).join('');
+}
+
+function renderGrid() {
+  const C = 2 * Math.PI * 32;
+  const ordered = getOrderedState();
+  document.getElementById('grid').innerHTML = ordered.map(p => {
+    const isMe = !!currentUserId && p.id === currentUserId;
+    const v = pct(p);
+    const off = C - (v / 100) * C;
+    const rem = p.tasks.filter(t => !t.done).length;
+    const ph = p.photo
+      ? `<img class="r-img" src="${p.photo}" alt="${p.name}">`
+      : `<div class="r-ph">${p.emoji}</div>`;
+    const hasBg = !!p.bg_photo;
+    const bgStyle = hasBg ? `background-image:url(${p.bg_photo});background-size:cover;background-position:center;` : '';
+    const meStyle = isMe ? `border-color:${p.color};box-shadow:0 0 0 3px ${p.color}33,0 6px 24px ${p.color}28;` : '';
+    return `
+    <div class="card" style="--pc:${p.color};${bgStyle}${meStyle}" onclick="openPersonWithSplash('${p.id}')">
+      ${isMe ? `<div class="you-badge" style="background:${p.color}">You ✓</div>` : ''}
+      ${hasBg ? '<div class="card-ov"></div>' : ''}
+      <button class="card-bg-btn" onclick="event.stopPropagation();startBgUpload('${p.id}')" title="Set card background">🖼️</button>
+      <div class="card-inner">
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="74" height="74" viewBox="0 0 74 74">
+            <circle class="ring-bg" cx="37" cy="37" r="32"/>
+            <circle class="ring-fill" cx="37" cy="37" r="32" stroke="${p.color}"
+              stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>
+          </svg>
+          <div class="ring-photo" onclick="event.stopPropagation();startPhotoUpload('${p.id}')">
+            ${ph}<div class="up-ov">📷</div><div class="cam-dot">📷</div>
+          </div>
+        </div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-role">${p.role}</div>
+        <div class="p-pct" style="color:${p.color}">${v}%</div>
+        <div class="p-rem">${rem} task${rem !== 1 ? 's' : ''} left</div>
+        <div class="p-badge" style="background:${p.color}1a;color:${p.color}">${statusLabel(v)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PERSON SPLASH ──
+function openPersonWithSplash(id) {
+  const p = state.find(x => x.id === id);
+  if (!p) return openPerson(id);
+
+  const ps   = document.getElementById('psplash');
+  const psbg = document.getElementById('psplash-bg');
+  const psav = document.getElementById('psplash-av');
+  const psn  = document.getElementById('psplash-name');
+
+  psbg.style.background = `linear-gradient(135deg,${p.color}66,${p.color})`;
+  if (p.bg_photo) {
+    psbg.style.backgroundImage = `url(${p.bg_photo})`;
+    psbg.style.backgroundSize = 'cover';
+    psbg.style.backgroundPosition = 'center';
+  } else {
+    psbg.style.backgroundImage = 'none';
+  }
+
+  psav.innerHTML = p.photo
+    ? `<img src="${p.photo}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.55)">`
+    : `<div style="width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:2.4rem;border:4px solid rgba(255,255,255,.55)">${p.emoji}</div>`;
+  psn.textContent = p.name;
+
+  ps.classList.add('show');
+  setTimeout(() => { ps.classList.remove('show'); openPerson(id); }, 650);
+}
+
+// ── MODAL ──
+function openPerson(id) {
+  activeId = id;
+  const p = state.find(x => x.id === id); if (!p) return;
+  const v = pct(p);
+  document.getElementById('m-photo-wrap').innerHTML = p.photo
+    ? `<img class="m-photo" src="${p.photo}" alt="${p.name}">`
+    : `<div class="m-ph">${p.emoji}</div>`;
+  document.getElementById('m-name').textContent  = p.name;
+  document.getElementById('m-role').textContent  = `${p.role} · ${p.location}`;
+  document.getElementById('mp-pct').textContent  = `${v}%`;
+  document.getElementById('mp-fill').style.width = `${v}%`;
+  document.getElementById('mp-fill').style.background = `linear-gradient(90deg,${p.color},${p.color}bb)`;
+  document.getElementById('mp-label').style.color = p.color;
+  renderModalBody(p);
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderModalBody(p) {
+  const cats = {};
+  p.tasks.forEach(t => { (cats[t.category] = cats[t.category] || []).push(t); });
+  let html = '';
+  Object.entries(cats).forEach(([cat, tasks]) => {
+    const ck = cat.replace(/\W/g, '_');
+    html += `<div class="t-cat"><div class="t-cat-head">${cat}</div>`;
+    tasks.forEach(t => {
+      const ds = dueStatus(t.deadline);
+      const sp = subProg(t);
+      const dueH = ds ? `<span class="t-due ${ds.cls}">📅 ${ds.label}</span>` : '';
+      const spH  = sp ? `<span class="t-subcnt">${sp.done}/${sp.total} subtasks</span>` : '';
+      const expH = t.subs.length ? `<button class="t-exp" id="exp-${t.id}" onclick="toggleSubs(event,'${t.id}')">▼</button>` : '';
+      const subItems = t.subs.map(s => `
+        <div class="s-item ${s.done ? 's-done' : ''}" id="si-${s.id}">
+          <div class="s-cb ${s.done ? 'on' : ''}" style="${s.done ? `background:${p.color};border-color:${p.color}` : ''}"
+            onclick="toggleSub(event,'${p.id}','${t.id}','${s.id}')">${s.done ? '✓' : ''}</div>
+          <span class="s-title">${s.title}</span>
+          <div class="s-actions">
+            <button class="t-act-btn del" onclick="deleteSubtask(event,'${p.id}','${t.id}','${s.id}')" title="Delete subtask">🗑</button>
+          </div>
+        </div>`).join('');
+      const subListH = t.subs.length ? `<div class="sub-list" id="sl-${t.id}">${subItems}</div>` : `<div class="sub-list" id="sl-${t.id}"></div>`;
+      html += `
+      <div class="t-item ${t.done ? 't-done' : ''}" id="ti-${t.id}">
+        <div class="t-main">
+          <div class="t-cb ${t.done ? 'on' : ''}" style="${t.done ? `background:${p.color};border-color:${p.color}` : ''}"
+            onclick="toggleTask(event,'${p.id}','${t.id}')">${t.done ? '✓' : ''}</div>
+          <div class="t-info">
+            <div class="t-title">${t.title}</div>
+            <div class="t-meta">${dueH}${spH}</div>
+          </div>
+          ${expH}
+          <div class="t-actions">
+            <button class="t-act-btn" onclick="openSubForm(event,'${t.id}')" title="Add subtask">＋</button>
+            <button class="t-act-btn del" onclick="deleteTask(event,'${p.id}','${t.id}')" title="Delete task">🗑</button>
+          </div>
+        </div>
+        ${subListH}
+        <div class="add-form sub-add-form" id="saf-${t.id}">
+          <input class="add-input" id="sai-${t.id}" placeholder="New subtask…"
+            onkeydown="if(event.key==='Enter')doAddSubtask('${p.id}','${t.id}');if(event.key==='Escape')closeSubForm('${t.id}')">
+          <div class="add-row">
+            <button class="add-ok" onclick="doAddSubtask('${p.id}','${t.id}')">Add Subtask</button>
+            <button class="add-cancel" onclick="closeSubForm('${t.id}')">Cancel</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += `
+    <div class="add-form" id="af-${ck}">
+      <input class="add-input" id="ai-${ck}" placeholder="New task…" onkeydown="if(event.key==='Enter')doAddTask('${p.id}','${cat}')">
+      <div class="add-row">
+        <label style="font-size:.7rem;color:var(--muted)">Due:</label>
+        <input type="date" class="add-date" id="ad-${ck}">
+        <button class="add-ok" onclick="doAddTask('${p.id}','${cat}')">Add Task</button>
+        <button class="add-cancel" onclick="closeForm('${ck}')">Cancel</button>
+      </div>
+    </div>
+    <button class="add-btn" onclick="openForm('${ck}')">+ Add task</button>
+    </div>`;
+  });
+  html += `
+  <div class="add-form" id="af-newcat">
+    <input class="add-input" id="ai-newcat-name" placeholder="Category name (e.g. 🚗 Car & Transport)">
+    <input class="add-input" id="ai-newcat-task" placeholder="First task in this category…">
+    <div class="add-row">
+      <label style="font-size:.7rem;color:var(--muted)">Due:</label>
+      <input type="date" class="add-date" id="ad-newcat">
+      <button class="add-ok" onclick="doAddCategory('${p.id}')">Add</button>
+      <button class="add-cancel" onclick="closeForm('newcat')">Cancel</button>
+    </div>
+  </div>
+  <button class="add-btn cat" onclick="openForm('newcat')">+ Add New Category</button>`;
+  document.getElementById('m-body').innerHTML = html;
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  activeId = null; render();
+}
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+});
+
+// ── TOGGLE TASK ──
+async function toggleTask(e, pid, tid) {
+  e.stopPropagation();
+  const p = state.find(x => x.id === pid);
+  const t = p.tasks.find(x => x.id === tid);
+  const newDone = !t.done;
+  t.done = newDone;
+  if (newDone) t.subs.forEach(s => s.done = true);
+  refreshTaskUI(p, t); refreshModalPct(p);
+  if (newDone) confetti();
+  toast(newDone ? `✓ "${t.title}" done!` : '↩ Marked incomplete');
+  await sb.from('tasks').update({ done: newDone }).eq('id', tid);
+  if (newDone && t.subs.length) await sb.from('subtasks').update({ done: true }).eq('task_id', tid);
+  await logActivity(pid, newDone ? 'task_done' : 'task_undone',
+    `${newDone ? '✅' : '↩️'} ${p.name} ${newDone ? 'completed' : 'unchecked'} "${t.title}"`);
+}
+
+// ── TOGGLE SUBTASK ──
+async function toggleSub(e, pid, tid, sid) {
+  e.stopPropagation();
+  const p = state.find(x => x.id === pid);
+  const t = p.tasks.find(x => x.id === tid);
+  const s = t.subs.find(x => x.id === sid);
+  s.done = !s.done;
+  if (s.done && t.subs.every(x => x.done)) { t.done = true; confetti(); }
+  refreshTaskUI(p, t); refreshModalPct(p);
+  await sb.from('subtasks').update({ done: s.done }).eq('id', sid);
+  if (t.done) await sb.from('tasks').update({ done: true }).eq('id', tid);
+  await logActivity(pid, 'subtask_done',
+    `${s.done ? '☑️' : '↩️'} ${p.name} ${s.done ? 'completed subtask' : 'unchecked'} "${s.title}"`);
+}
+
+function toggleSubs(e, tid) {
+  e.stopPropagation();
+  document.getElementById(`sl-${tid}`)?.classList.toggle('open');
+  document.getElementById(`exp-${tid}`)?.classList.toggle('open');
+}
+
+// ── REFRESH UI ──
+function refreshTaskUI(p, t) {
+  const ti = document.getElementById(`ti-${t.id}`); if (!ti) return;
+  ti.className = `t-item${t.done ? ' t-done' : ''}`;
+  const cb = ti.querySelector('.t-cb');
+  cb.className = `t-cb${t.done ? ' on' : ''}`;
+  cb.style.background = t.done ? p.color : ''; cb.style.borderColor = t.done ? p.color : '';
+  cb.textContent = t.done ? '✓' : '';
+  t.subs.forEach(s => {
+    const si = document.getElementById(`si-${s.id}`); if (!si) return;
+    si.className = `s-item${s.done ? ' s-done' : ''}`;
+    const sc = si.querySelector('.s-cb');
+    sc.className = `s-cb${s.done ? ' on' : ''}`;
+    sc.style.background = s.done ? p.color : ''; sc.style.borderColor = s.done ? p.color : '';
+    sc.textContent = s.done ? '✓' : '';
+  });
+  const sp = subProg(t);
+  if (sp) { const c = ti.querySelector('.t-subcnt'); if (c) c.textContent = `${sp.done}/${sp.total} subtasks`; }
+}
+function refreshModalPct(p) {
+  const v = pct(p);
+  document.getElementById('mp-pct').textContent = `${v}%`;
+  document.getElementById('mp-fill').style.width = `${v}%`;
+}
+
+// ── ADD TASK ──
+function openForm(k) {
+  document.querySelectorAll('.add-form').forEach(f => f.classList.remove('open'));
+  const f = document.getElementById(`af-${k}`);
+  if (f) { f.classList.add('open'); f.querySelector('input')?.focus(); }
+}
+function closeForm(k) { document.getElementById(`af-${k}`)?.classList.remove('open'); }
+
+async function doAddTask(pid, cat) {
+  const k = cat.replace(/\W/g, '_');
+  const title = document.getElementById(`ai-${k}`)?.value.trim(); if (!title) return;
+  const deadline = document.getElementById(`ad-${k}`)?.value || null;
+  const p = state.find(x => x.id === pid);
+  const maxPos = Math.max(0, ...p.tasks.map(t => t.position || 0));
+  const { error } = await sb.from('tasks').insert({
+    id: `custom_${Date.now()}`, person_id: pid, category: cat,
+    title, done: false, deadline, position: maxPos + 1
+  });
+  if (!error) {
+    toast('✓ Task added!');
+    await logActivity(pid, 'task_added', `📝 ${p.name} added "${title}" to ${cat}`);
+    await loadData();
+  } else toast('Error adding task');
+}
+
+async function doAddCategory(pid) {
+  const catName   = document.getElementById('ai-newcat-name')?.value.trim();
+  const taskTitle = document.getElementById('ai-newcat-task')?.value.trim();
+  const deadline  = document.getElementById('ad-newcat')?.value || null;
+  if (!catName || !taskTitle) return;
+  const p = state.find(x => x.id === pid);
+  const maxPos = Math.max(0, ...p.tasks.map(t => t.position || 0));
+  const { error } = await sb.from('tasks').insert({
+    id: `custom_${Date.now()}`, person_id: pid, category: catName,
+    title: taskTitle, done: false, deadline, position: maxPos + 1
+  });
+  if (!error) {
+    toast('✓ Category & task added!');
+    await logActivity(pid, 'category_added', `📂 ${p.name} created "${catName}" › "${taskTitle}"`);
+    await loadData();
+  }
+}
+
+// ── SUBTASK FORM ──
+function openSubForm(e, tid) {
+  e.stopPropagation();
+  // Expand the sub-list so user can see existing subs
+  document.getElementById(`sl-${tid}`)?.classList.add('open');
+  document.getElementById(`exp-${tid}`)?.classList.add('open');
+  // Close any other open sub-add forms, then open this one
+  document.querySelectorAll('.sub-add-form').forEach(f => f.classList.remove('open'));
+  const f = document.getElementById(`saf-${tid}`);
+  if (f) { f.classList.add('open'); f.querySelector('input')?.focus(); }
+}
+function closeSubForm(tid) {
+  document.getElementById(`saf-${tid}`)?.classList.remove('open');
+}
+
+// ── ADD SUBTASK ──
+async function doAddSubtask(pid, tid) {
+  const title = document.getElementById(`sai-${tid}`)?.value.trim();
+  if (!title) return;
+  const p = state.find(x => x.id === pid);
+  const t = p?.tasks.find(x => x.id === tid);
+  const maxPos = t ? Math.max(0, ...t.subs.map(s => s.position || 0)) : 0;
+  const { error } = await sb.from('subtasks').insert({
+    id: `sub_${Date.now()}`, task_id: tid, title, done: false, position: maxPos + 1
+  });
+  if (!error) {
+    toast('✓ Subtask added!');
+    await logActivity(pid, 'subtask_added', `📝 ${p?.name} added subtask "${title}"`);
+    await loadData();
+  } else { toast('Error adding subtask'); }
+}
+
+// ── DELETE TASK ──
+async function deleteTask(e, pid, tid) {
+  e.stopPropagation();
+  const p = state.find(x => x.id === pid);
+  const t = p?.tasks.find(x => x.id === tid);
+  if (!t) return;
+  if (!confirm(`Delete "${t.title}"?\n\nThis will also remove any subtasks. This can't be undone.`)) return;
+  await sb.from('subtasks').delete().eq('task_id', tid);
+  await sb.from('tasks').delete().eq('id', tid);
+  toast('🗑 Task deleted');
+  await logActivity(pid, 'task_deleted', `🗑️ ${p?.name} deleted task "${t.title}"`);
+  await loadData();
+}
+
+// ── DELETE SUBTASK ──
+async function deleteSubtask(e, pid, tid, sid) {
+  e.stopPropagation();
+  const p = state.find(x => x.id === pid);
+  const t = p?.tasks.find(x => x.id === tid);
+  const s = t?.subs.find(x => x.id === sid);
+  if (!s) return;
+  if (!confirm(`Delete subtask "${s.title}"?`)) return;
+  await sb.from('subtasks').delete().eq('id', sid);
+  toast('🗑 Subtask deleted');
+  await logActivity(pid, 'subtask_deleted', `🗑️ ${p?.name} deleted subtask "${s.title}"`);
+  await loadData();
+}
+
+// ── ACTIVITY LOG ──
+async function logActivity(personId, action, description) {
+  try {
+    await sb.from('activity_log').insert({
+      id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      person_id: personId, action, description,
+      created_at: new Date().toISOString()
+    });
+  } catch (_) { /* non-critical */ }
+}
+
+// ── SUMMARY ──
+function openSummary(period) {
+  summaryPeriod = period;
+  document.querySelectorAll('.sum-btn').forEach(b => b.classList.remove('active'));
+  const map = { day: 'Today', week: 'Week', month: 'Month' };
+  document.querySelectorAll('.sum-btn').forEach(b => {
+    if (b.textContent.includes(map[period])) b.classList.add('active');
+  });
+  document.querySelectorAll('.sum-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${period}`)?.classList.add('active');
+  renderSummary(period);
+  document.getElementById('sum-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSummary() {
+  document.getElementById('sum-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  document.querySelectorAll('.sum-btn').forEach(b => b.classList.remove('active'));
+}
+document.getElementById('sum-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('sum-overlay')) closeSummary();
+});
+function switchTab(period) {
+  summaryPeriod = period;
+  document.querySelectorAll('.sum-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${period}`)?.classList.add('active');
+  renderSummary(period);
+}
+
+function renderSummary(period) {
+  const now = new Date();
+  let cutoff;
+  if (period === 'day') {
+    cutoff = new Date(now); cutoff.setHours(0, 0, 0, 0);
+  } else if (period === 'week') {
+    cutoff = new Date(now); cutoff.setDate(now.getDate() - 7);
+  } else {
+    cutoff = new Date(now); cutoff.setMonth(now.getMonth() - 1);
+  }
+
+  const filtered = activityLog.filter(e => new Date(e.created_at) >= cutoff);
+  if (!filtered.length) {
+    document.getElementById('sum-body').innerHTML = `
+      <div class="sum-empty">
+        <p>No activity recorded yet.</p>
+        <small>Complete tasks or add items and they'll show up here!</small>
+      </div>`;
+    return;
+  }
+
+  // Group by date label
+  const groups = {};
+  const todayMs    = new Date().setHours(0,0,0,0);
+  const yesterMs   = todayMs - 864e5;
+  filtered.forEach(e => {
+    const d = new Date(e.created_at);
+    const dMs = new Date(d).setHours(0,0,0,0);
+    let label;
+    if (dMs === todayMs)    label = 'Today';
+    else if (dMs === yesterMs) label = 'Yesterday';
+    else label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    (groups[label] = groups[label] || []).push(e);
+  });
+
+  const emojiMap = {
+    task_done: '✅', task_undone: '↩️', task_added: '📝', task_deleted: '🗑️',
+    subtask_done: '☑️', subtask_added: '📝', subtask_deleted: '🗑️',
+    category_added: '📂', photo_updated: '📸', bg_updated: '🖼️'
+  };
+  let html = '';
+  Object.entries(groups).forEach(([date, entries]) => {
+    html += `<div class="sum-dg"><div class="sum-dg-head">${date} · ${entries.length} update${entries.length !== 1 ? 's' : ''}</div>`;
+    entries.forEach(e => {
+      const p = state.find(x => x.id === e.person_id);
+      const color = p ? p.color : '#c9a96e';
+      const time  = new Date(e.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      html += `<div class="sum-entry">
+        <div class="sum-emo">${emojiMap[e.action] || '📌'}</div>
+        <div class="sum-ec">
+          <div class="sum-et">${e.description}</div>
+          <div class="sum-time" style="color:${color}">${p ? p.name : 'Someone'} · ${time}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('sum-body').innerHTML = html;
+}
+
+// ── PHOTO UPLOADS ──
+function startPhotoUpload(pid) { photoTarget = pid; document.getElementById('person-inp').click(); }
+function startBgUpload(pid)    { bgTarget    = pid; document.getElementById('person-bg-inp').click(); }
+
+document.getElementById('house-inp').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    const src = ev.target.result;
+    await sb.from('settings').upsert({ key: 'hero_photo', value: src });
+    document.getElementById('splash-bg').style.backgroundImage = `url(${src})`;
+    toast('📸 House photo updated for everyone!');
+  };
+  r.readAsDataURL(f); e.target.value = '';
+});
+
+document.getElementById('person-inp').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f || !photoTarget) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    const src = ev.target.result;
+    await sb.from('people').update({ photo: src }).eq('id', photoTarget);
+    const p = state.find(x => x.id === photoTarget);
+    await logActivity(photoTarget, 'photo_updated', `📸 ${p?.name || 'Someone'} updated their profile photo`);
+    toast('📸 Profile photo updated!');
+    await loadData();
+  };
+  r.readAsDataURL(f); e.target.value = ''; photoTarget = null;
+});
+
+document.getElementById('person-bg-inp').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f || !bgTarget) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    const src = ev.target.result;
+    await sb.from('settings').upsert({ key: `person_bg_${bgTarget}`, value: src });
+    const p = state.find(x => x.id === bgTarget);
+    await logActivity(bgTarget, 'bg_updated', `🖼️ ${p?.name || 'Someone'} set a custom card background`);
+    toast('🖼️ Card background updated!');
+    await loadData();
+  };
+  r.readAsDataURL(f); e.target.value = ''; bgTarget = null;
+});
+
+// ── TOAST ──
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ── CONFETTI ──
+function confetti() {
+  const cols = ['#c9a96e', '#c97080', '#5da87a', '#5a92c4', '#8870c4'];
+  for (let i = 0; i < 14; i++) {
+    const d = document.createElement('div'); d.className = 'conf';
+    d.style.cssText = `background:${cols[i%5]};left:${30+Math.random()*40}vw;top:${20+Math.random()*40}vh;animation-delay:${Math.random()*.4}s;border-radius:${Math.random()>.5?'50%':'3px'}`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1800);
+  }
+}
+
+// ── INIT ──
+loadData().then(setupRealtime);
+</script>
+</body>
+</html>
